@@ -21,7 +21,12 @@
 }
 
 .garden-canvas {
-  z-index: -1;
+  z-index: 0;
+}
+
+.scene-vignette,
+.sun-haze {
+  z-index: 1;
 }
 
 .scene-loading {
@@ -42,7 +47,7 @@
 .scene-vignette {
   z-index: -1;
   background:
-    linear-gradient(90deg, rgba(246, 240, 224, 0.68) 0%, rgba(245, 240, 225, 0.28) 35%, transparent 68%),
+    linear-gradient(90deg, rgba(246, 240, 224, 0.76) 0%, rgba(245, 240, 225, 0.4) 35%, transparent 68%),
     linear-gradient(180deg, rgba(241, 238, 224, 0.3) 0%, transparent 38%, rgba(37, 57, 41, 0.23) 100%),
     radial-gradient(ellipse at 52% 43%, transparent 28%, rgba(46, 61, 50, 0.12) 100%);
 }

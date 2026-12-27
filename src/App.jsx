@@ -50,10 +50,10 @@ function App() {
     setMessageIndex(0)
     setPhase(1)
     const story = gsap.timeline()
-    story.to(journeyProgress.current, { value: 1, duration: 7.5, ease: 'sine.inOut' })
+    story.to(journeyProgress.current, { value: 1, duration: 14, ease: 'sine.inOut' })
       .call(() => {
         setPhase(2)
-        phaseTimer.current = window.setTimeout(() => setPhase(3), 4800)
+        phaseTimer.current = window.setTimeout(() => setPhase(3), 7200)
       })
     timeline.current = story
   }
@@ -125,7 +125,7 @@ function App() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
+            transition={{ duration: 1.2, ease: 'easeOut' }}
             aria-live="polite"
           >
             <p className="eyebrow">{currentCopy.eyebrow}</p>
@@ -154,7 +154,7 @@ function App() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1 }}
+            transition={{ duration: 1.4 }}
             aria-live="polite"
           >
             <FallingPetals />
@@ -204,7 +204,7 @@ function FallingPetals() {
           style={{
             left: `${7 + ((index * 37) % 88)}%`,
             animationDelay: `${(index % 6) * -1.3}s`,
-            animationDuration: `${7 + (index % 4) * 1.4}s`,
+            animationDuration: `${11 + (index % 4) * 1.8}s`,
           }}
         />
       ))}

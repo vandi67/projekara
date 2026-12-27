@@ -22,11 +22,11 @@ export function Butterfly({ progressRef, visible }) {
     if (!butterfly.current || !visible) return
     const time = state.clock.elapsedTime
     const point = flightPath.getPoint(Math.min(progressRef.current.value, 1))
-    point.y += Math.sin(time * 3.3) * 0.08
+    point.y += Math.sin(time * 1.8) * 0.07
     butterfly.current.position.copy(point)
-    butterfly.current.rotation.z = Math.sin(time * 1.7) * 0.12
+    butterfly.current.rotation.z = Math.sin(time * 0.95) * 0.1
     if (leftWing.current && rightWing.current) {
-      const flap = Math.sin(time * 15) * 0.72
+      const flap = Math.sin(time * 11) * 0.68
       leftWing.current.rotation.y = -0.16 - flap
       rightWing.current.rotation.y = 0.16 + flap
     }

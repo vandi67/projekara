@@ -13,8 +13,13 @@ export const recipient = {
 }
 
 export const speciesPetals = {
-  rose: { outer: 12, inner: 9, radius: 0.3, length: 0.78 },
-  peony: { outer: 14, inner: 11, radius: 0.34, length: 0.88 },
-  daisy: { outer: 12, inner: 0, radius: 0.33, length: 0.88 },
-  tulip: { outer: 6, inner: 0, radius: 0.23, length: 0.98 },
+  rose: { outer: 13, inner: 10, radius: 0.3, length: 0.78, shape: 'rose' },
+  peony: { outer: 15, inner: 12, radius: 0.34, length: 0.88, shape: 'ruffled' },
+  daisy: { outer: 13, inner: 0, radius: 0.33, length: 0.88, shape: 'ray' },
+  cosmos: { outer: 8, inner: 0, radius: 0.32, length: 0.92, shape: 'cosmos' },
+  'cherry-blossom': { outer: 5, inner: 0, radius: 0.25, length: 0.62, shape: 'cherry' },
+  tulip: { outer: 6, inner: 0, radius: 0.23, length: 0.98, shape: 'cup' },
+  hydrangea: { outer: 4, inner: 0, radius: 0.23, length: 0.34, shape: 'ruffled' },
+  lavender: { outer: 0, inner: 0, radius: 0.13, length: 0.24, shape: 'cup' },
+  'baby-breath': { outer: 0, inner: 0, radius: 0.1, length: 0.16, shape: 'ray' },
 }

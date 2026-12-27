@@ -1,4 +1,4 @@
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Float, Sparkles } from '@react-three/drei'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -10,24 +10,33 @@ import { createGrassBladeGeometry } from './geometry'
 import { WildflowerLayer } from './WildflowerLayer'
 import { flowerBeds } from '../data/garden-layout'
 
-const fieldFlowers = flowerBeds.flatMap((bed, bedIndex) => Array.from({ length: 12 }, (_, index) => {
-  const column = index % 4
-  const row = Math.floor(index / 4)
+const fieldFlowers = flowerBeds.flatMap((bed, bedIndex) => Array.from({ length: 20 }, (_, index) => {
+  const column = index % 5
+  const row = Math.floor(index / 5)
   const seed = bed.seed * 97 + index * 13
-  const jitterX = Math.sin(seed * 1.31) * 0.1
-  const jitterZ = Math.cos(seed * 0.73) * 0.12
+  const jitterX = Math.sin(seed * 1.31) * 0.16
+  const jitterZ = Math.cos(seed * 0.73) * 0.2
   return {
     key: `${bedIndex}-${index}`,
     position: [
-      bed.center[0] + (column - 1.5) * 0.46 + jitterX,
+      bed.center[0] + (column - 2) * 0.36 + jitterX,
       -0.34,
-      bed.center[1] + (row - 1) * 0.58 + jitterZ,
+      bed.center[1] + (row - 1.5) * 0.44 + jitterZ,
     ],
-    scale: 0.3 + Math.abs(Math.sin(seed)) * 0.13,
-    rotation: (Math.sin(seed * 0.4) * 0.5) * 0.24,
-    ...bed.palette[(column + row) % bed.palette.length],
+    scale: 0.32 + Math.abs(Math.sin(seed)) * 0.19,
+    rotation: Math.sin(seed * 0.4) * 0.14,
+    ...bed.palette[index % bed.palette.length],
   }
 }))
+
+const accentFlowers = [
+  { key: 'center-rose', position: [-2.9, -0.34, -2.2], color: '#d88ca5', species: 'rose', scale: 0.64, rotation: -0.12 },
+  { key: 'center-tulip', position: [-1.8, -0.34, -3.75], color: '#ddc6e7', species: 'tulip', scale: 0.7, rotation: 0.1 },
+  { key: 'center-peony', position: [-0.65, -0.34, -2.4], color: '#e8a4b7', species: 'peony', scale: 0.66, rotation: -0.06 },
+  { key: 'center-hydrangea', position: [0.65, -0.34, -3.9], color: '#c9b3dc', species: 'hydrangea', scale: 0.68, rotation: 0.08 },
+  { key: 'center-daisy', position: [1.9, -0.34, -2.2], color: '#f0d9c6', species: 'daisy', scale: 0.62, rotation: -0.1 },
+  { key: 'center-lavender', position: [3, -0.34, -3.7], color: '#a995c2', species: 'lavender', scale: 0.7, rotation: 0.13 },
+]
 
 const bouquetFlowers = [
   { position: [-0.86, 0.08, 0.1], wish: 0 },
@@ -48,20 +57,7 @@ export function GardenScene({ phase, progressRef, replayKey }) {
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <fog attach="fog" args={['#c8d6d1', 24, 62]} />
-        <ambientLight intensity={0.88} color="#f4eadf" />
-        <directionalLight
-          position={[-5, 10, 4]}
-          intensity={2.7}
-          color="#fff4d8"
-          castShadow
-          shadow-mapSize={[1536, 1536]}
-          shadow-camera-left={-12}
-          shadow-camera-right={12}
-          shadow-camera-top={12}
-          shadow-camera-bottom={-12}
-        />
-        <hemisphereLight args={['#e9f2f8', '#536c50', 1]} />
-        <pointLight position={[-4, 5, 2]} intensity={0.85} color="#ffe6bf" />
+        <GardenLighting phase={phase} />
         <Landscape />
         <GrassField />
         <DistantTrees />
@@ -81,14 +77,77 @@ export function GardenScene({ phase, progressRef, replayKey }) {
             sway
           />
         ))}
+        {accentFlowers.map((flower) => (
+          <BotanicalFlower
+            key={flower.key}
+            position={flower.position}
+            color={flower.color}
+            species={flower.species}
+            scale={flower.scale}
+            rotation={flower.rotation}
+            detail
+            sway
+          />
+        ))}
         {phase >= 2 && (
           <Bouquet progress={phase} />
         )}
         <Butterfly progressRef={progressRef} visible={phase === 1} />
-        <Sparkles count={phase >= 2 ? 85 : 46} scale={[13, 6, 14]} size={1.4} speed={0.16} color="#fff2d6" opacity={0.46} />
+        <Sparkles
+          count={phase === 3 ? 180 : phase >= 2 ? 105 : 60}
+          scale={[13, 6, 14]}
+          size={phase === 3 ? 1.8 : 1.4}
+          speed={phase === 3 ? 0.14 : 0.1}
+          color={phase === 3 ? '#ffd990' : '#fff2d6'}
+          opacity={phase === 3 ? 0.72 : 0.46}
+        />
         <CameraDirector phase={phase} progressRef={progressRef} />
       </Canvas>
     </div>
+  )
+}
+
+function GardenLighting({ phase }) {
+  const sun = useRef()
+  const fill = useRef()
+  const hemisphere = useRef()
+  const palettes = useMemo(() => [
+    { sun: new THREE.Color('#fff1d2'), fill: new THREE.Color('#f5e9dd'), sky: new THREE.Color('#e3eff4'), ground: new THREE.Color('#536c50'), sunPower: 2.7, fillPower: 0.88 },
+    { sun: new THREE.Color('#ffe3c3'), fill: new THREE.Color('#f1dfd7'), sky: new THREE.Color('#e8e4ed'), ground: new THREE.Color('#596650'), sunPower: 2.25, fillPower: 0.8 },
+    { sun: new THREE.Color('#ffd8cb'), fill: new THREE.Color('#ebd8df'), sky: new THREE.Color('#e3d6e5'), ground: new THREE.Color('#4f604c'), sunPower: 1.85, fillPower: 0.72 },
+    { sun: new THREE.Color('#d6b7cd'), fill: new THREE.Color('#c7bac9'), sky: new THREE.Color('#b8b5c5'), ground: new THREE.Color('#35483d'), sunPower: 0.95, fillPower: 0.56 },
+  ], [])
+  const target = palettes[Math.min(phase, palettes.length - 1)]
+
+  useFrame((_, delta) => {
+    if (!sun.current || !fill.current || !hemisphere.current) return
+    const blend = 1 - Math.exp(-delta * 0.55)
+    sun.current.color.lerp(target.sun, blend)
+    sun.current.intensity = THREE.MathUtils.damp(sun.current.intensity, target.sunPower, 0.8, delta)
+    fill.current.color.lerp(target.fill, blend)
+    fill.current.intensity = THREE.MathUtils.damp(fill.current.intensity, target.fillPower, 0.8, delta)
+    hemisphere.current.color.lerp(target.sky, blend)
+    hemisphere.current.groundColor.lerp(target.ground, blend)
+  })
+
+  return (
+    <>
+      <ambientLight ref={fill} intensity={0.88} color="#f5e9dd" />
+      <directionalLight
+        ref={sun}
+        position={[-5, 10, 4]}
+        intensity={2.7}
+        color="#fff1d2"
+        castShadow
+        shadow-mapSize={[1536, 1536]}
+        shadow-camera-left={-12}
+        shadow-camera-right={12}
+        shadow-camera-top={12}
+        shadow-camera-bottom={-12}
+      />
+      <hemisphereLight ref={hemisphere} args={['#e3eff4', '#536c50', 1]} />
+      <pointLight position={[-4, 5, 2]} intensity={0.85} color="#ffe6bf" />
+    </>
   )
 }
 
@@ -121,7 +180,7 @@ function Landscape() {
 
 function GrassField() {
   const mesh = useRef()
-  const count = 270
+  const count = useThree((state) => (state.size.width < 760 ? 520 : 1150))
   const blade = useMemo(() => createGrassBladeGeometry(), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const blades = useMemo(() => {
@@ -142,7 +201,7 @@ function GrassField() {
       })
     }
     return items
-  }, [])
+  }, [count])
 
   useEffect(() => {
     if (!mesh.current) return
@@ -162,9 +221,9 @@ function GrassField() {
     blades.forEach((item, index) => {
       dummy.position.copy(item.position)
       dummy.rotation.set(
-        Math.sin(time * 0.72 + item.phase) * 0.055,
+        Math.sin(time * 0.26 + item.phase) * 0.03,
         item.rotation.y,
-        item.rotation.z + Math.sin(time * 0.58 + item.phase) * 0.16,
+        item.rotation.z + Math.sin(time * 0.23 + item.phase) * 0.075,
       )
       dummy.scale.copy(item.scale)
       dummy.updateMatrix()
@@ -204,14 +263,14 @@ function DistantTrees() {
 function Bouquet({ phase }) {
   return (
     <group position={[0.25, -0.22, 1]}>
-      <Float speed={0.65} rotationIntensity={0.015} floatIntensity={0.035}>
+      <Float speed={0.38} rotationIntensity={0.012} floatIntensity={0.028}>
         {bouquetFlowers.map(({ position, wish }, index) => {
           const original = [
             { color: '#e8a4b7', species: 'peony' },
             { color: '#d8b8d7', species: 'rose' },
-            { color: '#eee1d4', species: 'daisy' },
+            { color: '#d9c3e3', species: 'hydrangea' },
             { color: '#d9c6e8', species: 'tulip' },
-            { color: '#f1cbb9', species: 'peony' },
+            { color: '#fff5e8', species: 'baby-breath' },
           ][wish]
           return (
             <BotanicalFlower
@@ -290,7 +349,7 @@ function CameraDirector({ phase, progressRef }) {
       position = new THREE.Vector3(0, 5.1, 14.5)
       target = new THREE.Vector3(0, 1.2, -1.5)
     }
-    camera.position.lerp(position, 1 - Math.exp(-delta * 1.2))
+    camera.position.lerp(position, 1 - Math.exp(-delta * 0.82))
     camera.lookAt(target)
   })
   return null

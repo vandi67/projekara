@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 
-export function createPetalGeometry(color, length = 0.88) {
-  const lengthSegments = 24
-  const widthSegments = 12
+export function createPetalGeometry(color, length = 0.88, shape = 'ruffled') {
+  const lengthSegments = 32
+  const widthSegments = 16
   const positions = []
   const colors = []
   const indices = []
@@ -15,15 +15,32 @@ export function createPetalGeometry(color, length = 0.88) {
     const u = row / lengthSegments
     for (let column = 0; column <= widthSegments; column += 1) {
       const v = (column / widthSegments) * 2 - 1
-      const width = 0.3 * proportion * Math.pow(Math.sin(Math.PI * u), 0.72) * (0.32 + 0.68 * u)
-      const x = v * width + 0.01 * proportion * Math.sin(u * Math.PI) * Math.sin(v * Math.PI * 0.5)
-      const y = u * length
-      const z = 0.035 * proportion * Math.sin(Math.PI * u) + 0.09 * proportion * u * u + (1 - v * v) * 0.025 * proportion
+      const profile = shape === 'ray' || shape === 'cosmos'
+        ? Math.pow(Math.sin(Math.PI * u), 0.54) * (0.22 + 0.78 * u)
+        : shape === 'rose'
+          ? Math.pow(Math.sin(Math.PI * u), 0.76) * (0.42 + 0.58 * u)
+          : shape === 'cup'
+            ? Math.pow(Math.sin(Math.PI * u), 0.66) * (0.48 + 0.52 * u)
+            : Math.pow(Math.sin(Math.PI * u), 0.68) * (0.38 + 0.62 * u)
+      const scallop = shape === 'ruffled'
+        ? Math.cos(v * Math.PI * 5 + u * 13) * 0.018 * Math.pow(u, 3)
+        : shape === 'rose'
+          ? Math.sin(v * Math.PI * 3 + u * 8) * 0.01 * Math.pow(u, 2)
+          : 0
+      const widthScale = shape === 'cosmos' ? 0.19 : shape === 'cherry' ? 0.26 : 0.3
+      const width = (widthScale * proportion * profile) + scallop
+      const asymmetry = Math.sin(u * 7.5 + v * 3.2) * 0.012 * Math.sin(Math.PI * u)
+      const x = v * width + asymmetry + 0.01 * proportion * Math.sin(u * Math.PI) * Math.sin(v * Math.PI * 0.5)
+      const notch = shape === 'cherry' ? 0.055 * Math.exp(-Math.pow(v / 0.16, 2)) * Math.pow(u, 8) : 0
+      const y = u * length - notch
+      const curl = shape === 'cup' ? 0.13 : shape === 'rose' ? 0.11 : 0.085
+      const z = 0.035 * proportion * Math.sin(Math.PI * u) + curl * proportion * u * u + (1 - v * v) * 0.025 * proportion
       positions.push(x, y, z)
 
       const colorBlend = Math.min(1, Math.max(0, (u - 0.04) / 0.76))
       const vertexColor = ivory.clone().lerp(blossom, colorBlend).lerp(tip, Math.max(0, (u - 0.84) * 0.45))
-      vertexColor.lerp(new THREE.Color('#ffffff'), Math.abs(v) * 0.07)
+      const pigmentVariation = Math.sin(u * 18 + v * 11) * Math.sin(v * 7 - u * 9) * 0.025
+      vertexColor.lerp(new THREE.Color('#ffffff'), Math.abs(v) * 0.07 + pigmentVariation)
       colors.push(vertexColor.r, vertexColor.g, vertexColor.b)
     }
   }
@@ -46,8 +63,10 @@ export function createLeafGeometry(length = 0.76) {
     for (let column = 0; column <= widthSegments; column += 1) {
       const v = (column / widthSegments) * 2 - 1
       const width = 0.18 * Math.pow(Math.sin(Math.PI * u), 0.82)
-      positions.push(v * width, u * length, 0.022 * (1 - v * v) + 0.018 * Math.sin(Math.PI * u))
+      const edge = Math.sin(u * 30 + v * 4) * 0.006 * Math.pow(Math.abs(v), 2)
+      positions.push(v * width + edge, u * length, 0.022 * (1 - v * v) + 0.018 * Math.sin(Math.PI * u))
       const leafColor = sage.clone().lerp(mint, 0.2 + 0.48 * (1 - Math.abs(v)))
+      leafColor.lerp(new THREE.Color('#526d49'), Math.max(0, Math.sin(u * 47 + v * 22)) * 0.08)
       colors.push(leafColor.r, leafColor.g, leafColor.b)
     }
   }

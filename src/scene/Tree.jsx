@@ -7,29 +7,35 @@ const foliageColors = ['#546f4e', '#607b55', '#6b8358', '#788a5e', '#899568']
 const barkTexture = createBarkTexture()
 
 export function RealisticTree({ position, scale = 1, seed = 1, height = 5.4 }) {
+  const branchesWind = useRef()
   const crown = useRef()
   const branches = useMemo(() => createTreeBranches(seed, height), [height, seed])
   const leaves = useMemo(() => createCanopyLeaves(seed, branches.tips, height, 340), [branches.tips, height, seed])
   const leafGeometry = useMemo(() => createLeafGeometry(0.52), [])
 
   useFrame((state) => {
-    if (!crown.current) return
-    const time = state.clock.elapsedTime * 0.34 + seed
-    crown.current.rotation.z = Math.sin(time) * 0.012
-    crown.current.rotation.x = Math.cos(time * 0.82) * 0.009
+    if (!crown.current || !branchesWind.current) return
+    const elapsed = state.clock.elapsedTime
+    const time = elapsed * 0.25 + seed
+    const gust = 0.86 + Math.sin(elapsed * 0.07 + seed) * 0.14
+    branchesWind.current.rotation.z = Math.sin(time * 0.92) * 0.0025 * gust
+    crown.current.rotation.z = Math.sin(time) * 0.008 * gust
+    crown.current.rotation.x = Math.cos(time * 0.92) * 0.006 * gust
   })
 
   return (
     <group position={position} scale={scale}>
-      <mesh geometry={branches.geometry} castShadow receiveShadow>
-        <meshStandardMaterial
-          map={barkTexture}
-          bumpMap={barkTexture}
-          bumpScale={0.045}
-          color="#a18c69"
-          roughness={0.91}
-        />
-      </mesh>
+      <group ref={branchesWind}>
+        <mesh geometry={branches.geometry} castShadow receiveShadow>
+          <meshStandardMaterial
+            map={barkTexture}
+            bumpMap={barkTexture}
+            bumpScale={0.045}
+            color="#a18c69"
+            roughness={0.91}
+          />
+        </mesh>
+      </group>
       <group ref={crown}>
         <LeafInstances geometry={leafGeometry} leaves={leaves} />
       </group>
@@ -47,7 +53,11 @@ export function GardenShrub({ position, scale = 1, seed = 1 }) {
   const geometry = useMemo(() => createLeafGeometry(0.34), [])
 
   useFrame((state) => {
-    if (shrub.current) shrub.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.28 + seed) * 0.012
+    if (shrub.current) {
+      const time = state.clock.elapsedTime
+      const gust = 0.86 + Math.sin(time * 0.07 + seed) * 0.14
+      shrub.current.rotation.y = Math.sin(time * 0.23 + seed) * 0.008 * gust
+    }
   })
 
   return (
